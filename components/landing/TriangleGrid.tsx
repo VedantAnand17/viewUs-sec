@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { gsap } from "gsap";
+import { canUseGsapCss, revealElements } from "@/lib/animation";
 
 const TriangleGrid = () => {
   const grid = [14, 30];
@@ -9,6 +10,12 @@ const TriangleGrid = () => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+
+    if (!canUseGsapCss()) {
+      revealElements("#triangle-grid");
+      revealElements(".triangle-grid-item", "0.2");
+      return;
+    }
 
     if (prefersReducedMotion) {
       gsap.set("#triangle-grid", { opacity: 1 });

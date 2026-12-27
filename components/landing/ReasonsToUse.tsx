@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { canUseGsapCss } from "@/lib/animation";
 import {
   Card,
   CardHeader,
@@ -40,7 +41,7 @@ const ReasonsToUse: React.FC = () => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !canUseGsapCss()) return;
 
     const beams = beamRefs.current;
     const lines = lineRefs.current;
