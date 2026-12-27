@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { gsap } from "gsap";
 import Link from "next/link";
+import { canUseGsapCss, revealElements } from "@/lib/animation";
 
 // const HeroSection: React.FC<HeroVideoProps> = ({ videoSrc }) => {
 const HeroSection = () => {
@@ -10,60 +11,61 @@ const HeroSection = () => {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    if (prefersReducedMotion) {
-      gsap.set(
-        ".hero__heading, .hero__body, .hero__button, .hero__image, .hero__glow",
-        {
-          opacity: 1,
-        }
+    if (prefersReducedMotion || !canUseGsapCss()) {
+      revealElements(
+        ".hero__heading, .hero__body, .hero__button, .hero__image, .hero__glow"
       );
       return;
     }
 
-    const tl = gsap.timeline({
-      defaults: { ease: "power2.out", duration: 1.2 },
-    });
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: "power2.out", duration: 1.2 },
+      });
 
-    tl.fromTo(
-      ".hero__heading",
-      { scale: 0.7 },
-      { scale: 1, opacity: 1, duration: 1.5 }
-    )
-      .fromTo(".hero__body", { y: 30 }, { y: 0, opacity: 1 }, "-=0.6")
-      .fromTo(
-        ".hero__button",
-        { scale: 1.3 },
-        { scale: 1, opacity: 1, duration: 1.4 },
-        "-=0.7"
+      tl.fromTo(
+        ".hero__heading",
+        { scale: 0.7 },
+        { scale: 1, opacity: 1, duration: 1.5 }
       )
-      .fromTo(".hero__image", { y: 80 }, { y: 0, opacity: 1 }, "-=0.6")
-      .fromTo(".hero__glow", { scale: 0.7 }, { scale: 1, opacity: 1 }, "-=0.7");
+        .fromTo(".hero__body", { y: 30 }, { y: 0, opacity: 1 }, "-=0.6")
+        .fromTo(
+          ".hero__button",
+          { scale: 1.3 },
+          { scale: 1, opacity: 1, duration: 1.4 },
+          "-=0.7"
+        )
+        .fromTo(".hero__image", { y: 80 }, { y: 0, opacity: 1 }, "-=0.6")
+        .fromTo(".hero__glow", { scale: 0.7 }, { scale: 1, opacity: 1 }, "-=0.7");
 
-    gsap.to(".hero__glow--one", {
-      ease: "power2.inOut",
-      repeat: -1,
-      repeatDelay: 0,
-      keyframes: [
-        { top: "0%", left: "33%", duration: 0 },
-        { top: "33%", left: "33%", duration: 2 },
-        { top: "33%", left: "0%", duration: 2.5 },
-        { top: "0%", left: "0%", duration: 2 },
-        { top: "0%", left: "33%", duration: 2.5 },
-      ],
+      gsap.to(".hero__glow--one", {
+        ease: "power2.inOut",
+        repeat: -1,
+        repeatDelay: 0,
+        keyframes: [
+          { top: "0%", left: "33%", duration: 0 },
+          { top: "33%", left: "33%", duration: 2 },
+          { top: "33%", left: "0%", duration: 2.5 },
+          { top: "0%", left: "0%", duration: 2 },
+          { top: "0%", left: "33%", duration: 2.5 },
+        ],
+      });
+
+      gsap.to(".hero__glow--two", {
+        ease: "power2.inOut",
+        repeat: -1,
+        repeatDelay: 0,
+        keyframes: [
+          { top: "33%", left: "0%", duration: 0 },
+          { top: "0%", left: "0%", duration: 2 },
+          { top: "0%", left: "33%", duration: 2.5 },
+          { top: "33%", left: "33%", duration: 2 },
+          { top: "33%", left: "0%", duration: 2.5 },
+        ],
+      });
     });
 
-    gsap.to(".hero__glow--two", {
-      ease: "power2.inOut",
-      repeat: -1,
-      repeatDelay: 0,
-      keyframes: [
-        { top: "33%", left: "0%", duration: 0 },
-        { top: "0%", left: "0%", duration: 2 },
-        { top: "0%", left: "33%", duration: 2.5 },
-        { top: "33%", left: "33%", duration: 2 },
-        { top: "33%", left: "0%", duration: 2.5 },
-      ],
-    });
+    return () => ctx.revert();
   }, []);
 
   return (
